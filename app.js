@@ -22,6 +22,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggleUiText = document.getElementById('toggleUiText');
   const themeToggleBtn = document.getElementById('themeToggleBtn');
   const studioPanel = document.getElementById('studioPanel');
+  const heroQuote = document.getElementById('heroQuote');
+  const heroEmotion = document.getElementById('heroEmotion');
+  const heroScene = document.getElementById('heroScene');
+  const studioMoreBtn = document.getElementById('studioMoreBtn');
+  const studioMoreText = document.getElementById('studioMoreText');
 
   // 4 大主界面容器与导航
   const viewJudge = document.getElementById('viewJudge');
@@ -215,6 +220,18 @@ document.addEventListener('DOMContentLoaded', () => {
   let galleryRendered = false;
   let isImmersive = false;
 
+  const QUIET_MOODS = new Set(['calm', 'grateful', 'surprised']);
+  function syncMoodBanner(dominant) {
+    if (isImmersive) return;
+    if (dominant === 'joy') {
+      happyPromptBanner.classList.add('hidden');
+      joyShareBanner.classList.remove('hidden');
+    } else {
+      joyShareBanner.classList.add('hidden');
+      happyPromptBanner.classList.toggle('hidden', QUIET_MOODS.has(dominant));
+    }
+  }
+
   const MAX_SELECT_TIPS = 2;
   let selectedTipIndices = new Set();
   let currentEmotionAllTips = [];
@@ -257,16 +274,29 @@ document.addEventListener('DOMContentLoaded', () => {
   function applyTheme(mode) {
     const isLight = mode === 'light';
     document.body.classList.toggle('theme-light', isLight);
-    themeToggleBtn.textContent = isLight ? '🌙 深色' : '☀️ 浅色';
+    themeToggleBtn.textContent = isLight ? '深色' : '浅色';
     localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark');
   }
 
   themeToggleBtn.addEventListener('click', () => {
     const next = document.body.classList.contains('theme-light') ? 'dark' : 'light';
     applyTheme(next);
-    showToast(next === 'light' ? '已切换为浅色主题 ☀️' : '已切换为深色主题 🌙', 1500);
+    showToast(next === 'light' ? '已切换为浅色主题' : '已切换为深色主题', 1500);
   });
-  applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+  applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+
+  // 画布中央只呈现已生成的那句话，让画面与文字保持同一呼吸。
+  function syncHeroReflection() {
+    if (!heroQuote) return;
+    heroQuote.textContent = textInput.value.trim() || '静静感受这一刻的风景与旋律。';
+    if (heroEmotion) heroEmotion.textContent = dominantEmotion.textContent.trim();
+    if (heroScene) heroScene.textContent = dominantDesc.textContent.trim();
+  }
+  if (heroQuote) {
+    const heroObserver = new MutationObserver(syncHeroReflection);
+    heroObserver.observe(dominantEmotion, { childList: true, characterData: true, subtree: true });
+    heroObserver.observe(dominantDesc, { childList: true, characterData: true, subtree: true });
+  }
 
   // ===================== 4 大主界面切换 =====================
   function switchMainView(viewName) {
@@ -310,6 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function enterImmersive() {
     isImmersive = true;
+    document.body.classList.add('is-immersive');
     topBar.style.display = 'none';
     studioPanel.classList.add('ui-hidden');
     happyPromptBanner.classList.add('hidden');
@@ -324,11 +355,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function exitImmersive() {
     isImmersive = false;
+    document.body.classList.remove('is-immersive');
     immersiveOverlay.classList.add('hidden');
     topBar.style.display = '';
     studioPanel.classList.remove('ui-hidden');
-    if (latestEmotion.dominant === 'joy') joyShareBanner.classList.remove('hidden');
-    else happyPromptBanner.classList.remove('hidden');
+    syncMoodBanner(latestEmotion.dominant);
   }
 
   immersiveBtn.addEventListener('click', enterImmersive);
@@ -379,9 +410,9 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="gallery-title"></div>
           <div class="gallery-quote"></div>
           <div class="gallery-actions">
-            <button class="secondary-btn gal-play" type="button">▶ 试听</button>
-            <button class="primary-btn gal-load" type="button">✨ 载入画布</button>
-            <button class="icon-btn gal-fav" type="button" title="收藏此作品">⭐</button>
+            <button class="secondary-btn gal-play" type="button">试听</button>
+            <button class="primary-btn gal-load" type="button">载入画布</button>
+            <button class="icon-btn gal-fav" type="button" title="收藏此作品">收藏</button>
           </div>
         </div>
       `;
@@ -610,7 +641,7 @@ document.addEventListener('DOMContentLoaded', () => {
     mineTabTodoCount.textContent = `${pending.length}/${todos.length}`;
 
     mineTodoPendingList.innerHTML = '';
-    if (pending.length === 0) mineTodoPendingList.innerHTML = '<div class="history-empty">暂无进行中的心情小事，打开「如何变得开心」最多可勾选 2 件加入这里！</div>';
+    if (pending.length === 0) mineTodoPendingList.innerHTML = '<div class="history-empty">暂无进行中的心情小事，打开「如何变得开心」最多可勾选 2 件加入这里。</div>';
     else pending.forEach((t) => mineTodoPendingList.appendChild(createTodoCard(t)));
 
     mineTodoDoneList.innerHTML = '';
@@ -650,7 +681,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 渲染创作历史
     mineHistoryGrid.innerHTML = '';
     if (history.length === 0) {
-      mineHistoryGrid.innerHTML = '<div class="history-empty">还没有创作历史，去「🎨 情绪创作」输入一句话按回车试试吧！</div>';
+      mineHistoryGrid.innerHTML = '<div class="history-empty">还没有创作历史，去「情绪创作」写下此刻的心情，按回车生成第一幅画吧。</div>';
     } else {
       history.forEach((item) => {
         const card = document.createElement('div');
@@ -696,7 +727,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 渲染我的收藏
     mineFavsGrid.innerHTML = '';
     if (favs.length === 0) {
-      mineFavsGrid.innerHTML = '<div class="history-empty">还没有收藏作品，在创作页或「灵感画廊」点击 ⭐ 即可收藏！</div>';
+      mineFavsGrid.innerHTML = '<div class="history-empty">还没有收藏作品，在创作页或「灵感画廊」点一下收藏，就会留在这里。</div>';
     } else {
       favs.forEach((fav) => {
         const card = document.createElement('div');
@@ -741,7 +772,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 渲染我的留言汇总
     mineNotesGrid.innerHTML = '';
     if (allMyNotes.length === 0) {
-      mineNotesGrid.innerHTML = '<div class="history-empty">还没有发表或保存过画作留言，去创作页写下第一条心情留言吧！</div>';
+      mineNotesGrid.innerHTML = '<div class="history-empty">还没有发表或保存过画作留言，去创作页写下第一条心情留言吧。</div>';
     } else {
       allMyNotes.forEach((item) => {
         const card = document.createElement('div');
@@ -889,7 +920,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const filtered = (!isJoySection && currentWallCategory !== 'all') ? items.filter((it) => it.emotion === currentWallCategory) : items;
     wallGrid.innerHTML = '';
     if (!filtered || filtered.length === 0) {
-      wallGrid.innerHTML = `<div class="history-empty">${isJoySection ? '开心分享墙还没有内容，快分享今日份的快乐吧 ☀️' : '该情绪分类下还没有画作留言，去写下第一条吧！'}</div>`;
+      wallGrid.innerHTML = `<div class="history-empty">${isJoySection ? '开心分享墙还没有内容，快分享今日份的快乐吧。' : '该情绪分类下还没有画作留言，去写下第一条吧。'}</div>`;
       return;
     }
     filtered.forEach((item) => {
@@ -910,7 +941,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ${hasReason ? '<div class="wall-card-reason"></div>' : '<div class="wall-card-noreason">仅分享情绪画作与原句，未附额外留言</div>'}
           <div class="wall-card-footer">
             <span>${item.time || ''}</span>
-            ${currentWallTab === 'public' ? `<button class="like-btn" type="button">❤️ <span>${item.likes || 0}</span></button>` : '<span>🔒 仅自己可见</span>'}
+            ${currentWallTab === 'public' ? `<button class="like-btn" type="button" title="送出一份温暖鼓励">♡ <span>${item.likes || 0}</span></button>` : '<span>仅自己可见</span>'}
           </div>
         </div>
       `;
@@ -943,12 +974,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const b = await loadPublicBuckets();
       cachedJoyItems = b.joy; cachedOtherItems = b.other;
       wallSubtitle.textContent = major === 'joy'
-        ? '☀️ 开心分享墙：全网共享大家的好心情，愿这份快乐点亮你！'
-        : '🎭 其他情绪墙：按 11 种细腻情绪分类存放，点击 ❤️ 送出暖心鼓励。';
+        ? '开心分享墙 · 全网共享大家的好心情，愿这份快乐点亮你。'
+        : '其他情绪墙 · 按 11 种细腻情绪分类存放，点一下爱心，送出一份暖意。';
     } else {
       const b = loadPrivateBuckets();
       cachedJoyItems = b.joy; cachedOtherItems = b.other;
-      wallSubtitle.textContent = '🔒 我的私密留言同样按“开心”与“其他情绪”分开存放，仅自己可见。';
+      wallSubtitle.textContent = '我的私密留言同样按“开心”与“其他情绪”分开存放，仅自己可见。';
     }
 
     majorJoyCount.textContent = String(cachedJoyItems.length);
@@ -1135,7 +1166,8 @@ document.addEventListener('DOMContentLoaded', () => {
   ArtCanvasEngine.init(artCanvas);
 
   function animateWave() {
-    MelodyEngine.drawSpectrum(spectrumCanvas);
+    const isLightTheme = document.body.classList.contains('theme-light');
+    MelodyEngine.drawSpectrum(spectrumCanvas, isLightTheme ? 'rgba(63, 103, 90, 0.72)' : 'rgba(226, 208, 176, 0.86)');
     if (isImmersive && immersiveWaveCanvas) {
       MelodyEngine.drawSpectrum(immersiveWaveCanvas, 'rgba(255, 232, 172, 0.95)');
     }
@@ -1172,6 +1204,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const st = ArtCanvasEngine.getArtStyle();
     const tpl = ArtCanvasEngine.getCurrentTemplate();
     dominantDesc.textContent = `${st.cn} · ${tpl.cn}`;
+    syncHeroReflection();
     brandDot.style.background = result.accent;
     brandDot.style.boxShadow = `0 0 14px ${result.accent}`;
 
@@ -1193,15 +1226,7 @@ document.addEventListener('DOMContentLoaded', () => {
     engineBadge.textContent = result.source === 'llm' ? '外部大模型 API' : result.source === 'manual' ? '情绪自主校正' : '本机隐私分析';
     if (recordHistory && textInput.value.trim()) pushHistory(textInput.value.trim(), result);
 
-    if (!isImmersive) {
-      if (result.dominant === 'joy') {
-        happyPromptBanner.classList.add('hidden');
-        joyShareBanner.classList.remove('hidden');
-      } else {
-        joyShareBanner.classList.add('hidden');
-        happyPromptBanner.classList.remove('hidden');
-      }
-    }
+    syncMoodBanner(result.dominant);
     if (isImmersive) syncImmersiveContent();
   }
 
@@ -1312,8 +1337,21 @@ document.addEventListener('DOMContentLoaded', () => {
   toggleUiBtn.addEventListener('click', () => {
     uiHidden = !uiHidden;
     studioPanel.classList.toggle('ui-hidden', uiHidden);
+    document.body.classList.toggle('studio-expanded', studioExpanded && !uiHidden);
     toggleUiText.textContent = uiHidden ? '显示控制栏' : '纯净观赏';
   });
+
+  // 默认只留一条可书写的浮层，心绪光谱与分享操作按需展开。
+  let studioExpanded = false;
+  if (studioMoreBtn) {
+    studioMoreBtn.addEventListener('click', () => {
+      studioExpanded = !studioExpanded;
+      studioPanel.classList.toggle('is-expanded', studioExpanded);
+      document.body.classList.toggle('studio-expanded', studioExpanded && !uiHidden);
+      studioMoreBtn.setAttribute('aria-expanded', String(studioExpanded));
+      if (studioMoreText) studioMoreText.textContent = studioExpanded ? '收起 · 心绪与分享' : '展开 · 心绪与分享';
+    });
+  }
 
   // 留言墙 & 写留言事件
   tabPublicWall.addEventListener('click', () => { currentWallCategory = 'all'; renderWallView('public', currentWallMajor); });

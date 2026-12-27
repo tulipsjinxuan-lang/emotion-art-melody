@@ -38,7 +38,8 @@ const ArtCanvasEngine = (() => {
     const r = Math.round(r1 + (r2 - r1) * t);
     const g = Math.round(g1 + (g2 - g1) * t);
     const b = Math.round(b1 + (b2 - b1) * t);
-    return `rgb(${r}, ${g}, ${b})`;
+    // 转场中的插值色会被画作当作十六进制色再拼透明度，保持 #rrggbb 格式。
+    return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
   }
 
   function blendStyles(fromStyle, toStyle, t) {
@@ -1322,6 +1323,8 @@ const ArtCanvasEngine = (() => {
   }
 
   function drawSignature(style, tpl) {
+    // 中窄屏上签名会落进顶部导航区域，影响阅读，直接让画面保持干净。
+    if (width < 1200) return;
     ctx.save();
     ctx.fillStyle = artStyle === 'dream' ? 'rgba(255,255,255,0.65)' : style.ink;
     ctx.globalAlpha = artStyle === 'dream' ? 0.65 : 0.32;
