@@ -1,0 +1,5 @@
+# 本地临时数据
+wall-data.json
+*.log
+.DS_Store
+Thumbs.db

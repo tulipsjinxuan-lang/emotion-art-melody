@@ -1,0 +1,218 @@
+﻿{
+    "grateful":  [
+                     {
+                         "src":  "audio/grateful/01.wav",
+                         "title":  "感激 · 第 1 首"
+                     },
+                     {
+                         "src":  "audio/grateful/02.mp3",
+                         "title":  "感激 · 第 2 首"
+                     },
+                     {
+                         "src":  "audio/grateful/03.mp3",
+                         "title":  "感激 · 第 3 首"
+                     },
+                     {
+                         "src":  "audio/grateful/04.mp3",
+                         "title":  "感激 · 第 4 首"
+                     }
+                 ],
+    "surprised":  [
+                      {
+                          "src":  "audio/surprised/01.m4a",
+                          "title":  "惊讶 · 第 1 首"
+                      },
+                      {
+                          "src":  "audio/surprised/02.wav",
+                          "title":  "惊讶 · 第 2 首"
+                      },
+                      {
+                          "src":  "audio/surprised/03.wav",
+                          "title":  "惊讶 · 第 3 首"
+                      },
+                      {
+                          "src":  "audio/surprised/04.mp3",
+                          "title":  "惊讶 · 第 4 首"
+                      }
+                  ],
+    "disgust":  [
+                    {
+                        "src":  "audio/disgust/01.m4a",
+                        "title":  "厌恶 · 第 1 首"
+                    },
+                    {
+                        "src":  "audio/disgust/02.mp3",
+                        "title":  "厌恶 · 第 2 首"
+                    },
+                    {
+                        "src":  "audio/disgust/03.mp3",
+                        "title":  "厌恶 · 第 3 首"
+                    },
+                    {
+                        "src":  "audio/disgust/04.mp3",
+                        "title":  "厌恶 · 第 4 首"
+                    }
+                ],
+    "jealous":  [
+                    {
+                        "src":  "audio/jealous/01.wav",
+                        "title":  "嫉妒 · 第 1 首"
+                    },
+                    {
+                        "src":  "audio/jealous/02.wav",
+                        "title":  "嫉妒 · 第 2 首"
+                    },
+                    {
+                        "src":  "audio/jealous/03.mp3",
+                        "title":  "嫉妒 · 第 3 首"
+                    },
+                    {
+                        "src":  "audio/jealous/04.mp3",
+                        "title":  "嫉妒 · 第 4 首"
+                    }
+                ],
+    "tense":  [
+                  {
+                      "src":  "audio/tense/01.mp3",
+                      "title":  "紧张 · 第 1 首"
+                  },
+                  {
+                      "src":  "audio/tense/02.mp3",
+                      "title":  "紧张 · 第 2 首"
+                  },
+                  {
+                      "src":  "audio/tense/03.m4a",
+                      "title":  "紧张 · 第 3 首"
+                  },
+                  {
+                      "src":  "audio/tense/04.mp3",
+                      "title":  "紧张 · 第 4 首"
+                  }
+              ],
+    "sad":  [
+                {
+                    "src":  "audio/sad/01.wav",
+                    "title":  "忧伤 · 第 1 首"
+                },
+                {
+                    "src":  "audio/sad/02.m4a",
+                    "title":  "忧伤 · 第 2 首"
+                },
+                {
+                    "src":  "audio/sad/03.mp3",
+                    "title":  "忧伤 · 第 3 首"
+                },
+                {
+                    "src":  "audio/sad/04.mp3",
+                    "title":  "忧伤 · 第 4 首"
+                }
+            ],
+    "shame":  [
+                  {
+                      "src":  "audio/shame/01.m4a",
+                      "title":  "羞耻 · 第 1 首"
+                  },
+                  {
+                      "src":  "audio/shame/02.mp3",
+                      "title":  "羞耻 · 第 2 首"
+                  },
+                  {
+                      "src":  "audio/shame/03.m4a",
+                      "title":  "羞耻 · 第 3 首"
+                  },
+                  {
+                      "src":  "audio/shame/04.wav",
+                      "title":  "羞耻 · 第 4 首"
+                  }
+              ],
+    "angry":  [
+                  {
+                      "src":  "audio/angry/01.mp3",
+                      "title":  "愤怒 · 第 1 首"
+                  },
+                  {
+                      "src":  "audio/angry/02.mp3",
+                      "title":  "愤怒 · 第 2 首"
+                  },
+                  {
+                      "src":  "audio/angry/03.mp3",
+                      "title":  "愤怒 · 第 3 首"
+                  },
+                  {
+                      "src":  "audio/angry/04.mp3",
+                      "title":  "愤怒 · 第 4 首"
+                  }
+              ],
+    "confused":  [
+                     {
+                         "src":  "audio/confused/01.mp3",
+                         "title":  "迷茫 · 第 1 首"
+                     },
+                     {
+                         "src":  "audio/confused/02.mp3",
+                         "title":  "迷茫 · 第 2 首"
+                     },
+                     {
+                         "src":  "audio/confused/03.m4a",
+                         "title":  "迷茫 · 第 3 首"
+                     },
+                     {
+                         "src":  "audio/confused/04.mp3",
+                         "title":  "迷茫 · 第 4 首"
+                     }
+                 ],
+    "joy":  [
+                {
+                    "src":  "audio/joy/01.mp3",
+                    "title":  "开心 · 第 1 首"
+                },
+                {
+                    "src":  "audio/joy/02.mp3",
+                    "title":  "开心 · 第 2 首"
+                },
+                {
+                    "src":  "audio/joy/03.mp3",
+                    "title":  "开心 · 第 3 首"
+                },
+                {
+                    "src":  "audio/joy/04.mp3",
+                    "title":  "开心 · 第 4 首"
+                }
+            ],
+    "fear":  [
+                 {
+                     "src":  "audio/fear/01.m4a",
+                     "title":  "害怕 · 第 1 首"
+                 },
+                 {
+                     "src":  "audio/fear/02.mp3",
+                     "title":  "害怕 · 第 2 首"
+                 },
+                 {
+                     "src":  "audio/fear/03.wav",
+                     "title":  "害怕 · 第 3 首"
+                 },
+                 {
+                     "src":  "audio/fear/04.mp3",
+                     "title":  "害怕 · 第 4 首"
+                 }
+             ],
+    "calm":  [
+                 {
+                     "src":  "audio/calm/01.mp3",
+                     "title":  "平静 · 第 1 首"
+                 },
+                 {
+                     "src":  "audio/calm/02.mp3",
+                     "title":  "平静 · 第 2 首"
+                 },
+                 {
+                     "src":  "audio/calm/03.wav",
+                     "title":  "平静 · 第 3 首"
+                 },
+                 {
+                     "src":  "audio/calm/04.mp3",
+                     "title":  "平静 · 第 4 首"
+                 }
+             ]
+}

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>情绪画布与旋律 · AI 风景艺术与音乐实验室</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 全屏实时静态艺术画布（支持梦境插画 7 大风景 / 立体主义 20 模板 / 银盐黑白） -->
+  <canvas id="artCanvas"></canvas>
+
+  <!-- 顶部统一导航栏：品牌 + 4 大主界面 + 双主题切换 + 账号 -->
+  <header class="top-bar" id="topBar">
+    <div class="brand">
+      <div class="brand-dot" id="brandDot"></div>
+      <div>
+        <h1>情绪画布与旋律</h1>
+        <p class="subtitle">梦境风景 · 立体主义 · 银盐黑白 · 12 维情绪与音乐</p>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="主界面导航">
+      <button class="nav-tab active" id="navJudge" data-view="judge" type="button">
+        <span>🎨</span> <span>情绪创作</span>
+      </button>
+      <button class="nav-tab" id="navGallery" data-view="gallery" type="button">
+        <span>🖼️</span> <span>灵感画廊</span>
+      </button>
+      <button class="nav-tab" id="navWall" data-view="wall" type="button">
+        <span>🧱</span> <span>留言墙</span>
+      </button>
+      <button class="nav-tab" id="navMine" data-view="mine" type="button">
+        <span>👤</span> <span>我的</span>
+      </button>
+    </nav>
+
+    <div class="top-actions">
+      <button id="themeToggleBtn" class="ghost-btn" title="切换浅色 / 深色显示主题" type="button">
+        ☀️ 浅色
+      </button>
+      <button id="shareBtn" class="ghost-btn" title="复制包含当前句子与画作构图的分享链接" type="button">
+        🔗 分享
+      </button>
+      <button id="toggleUiBtn" class="ghost-btn" title="隐藏或显示底部控制面板，纯净欣赏大幅画作" type="button">
+        <span id="toggleUiText">纯净观赏</span>
+      </button>
+      <button id="userAuthBtn" class="user-pill" title="登录或切换账号（游客也可直接创作）" type="button">
+        <span class="user-avatar" id="userAvatar">游</span>
+        <span id="userNameDisplay">游客创作中</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ==================== 界面一：情绪创作（大幅风景插画 + 卡片式布局） ==================== -->
+  <div id="viewJudge" class="page-view active">
+    <button id="happyPromptBanner" class="happy-prompt-banner hidden" type="button">
+      <span class="happy-sun">☀️</span>
+      <span>你的情绪不开心吗，来看看如何变得开心吧</span>
+      <span class="happy-arrow">→</span>
+    </button>
+
+    <button id="joyShareBanner" class="happy-prompt-banner joy-share-banner hidden" type="button">
+      <span class="happy-sun">✨</span>
+      <span>你今天已经很开心啦，愿意将这份开心分享给别人吗</span>
+      <span class="happy-arrow">→</span>
+    </button>
+
+    <div id="warmReminderToast" class="warm-reminder hidden">
+      <span class="warm-reminder-icon">🌻</span>
+      <span id="warmReminderText" class="warm-reminder-text"></span>
+      <button id="closeReminderBtn" class="warm-reminder-close" type="button" title="关闭">✕</button>
+    </div>
+
+    <main class="studio-panel" id="studioPanel">
+      <!-- 左侧输入与保存分享卡 -->
+      <section class="card input-card">
+        <div class="card-header">
+          <div class="style-switcher" role="group" aria-label="切换绘画风格">
+            <button class="style-pill active" data-style="dream" type="button">🌄 梦境插画</button>
+            <button class="style-pill" data-style="cubism" type="button">🎨 立体主义</button>
+            <button class="style-pill" data-style="silver" type="button">🎞️ 银盐黑白</button>
+          </div>
+          <span class="badge" id="engineBadge">本机隐私分析</span>
+        </div>
+
+        <div class="input-row">
+          <textarea
+            id="textInput"
+            rows="2"
+            placeholder="写下此刻的心情，按 Enter 回车键自动生成画作与旋律..."
+          ></textarea>
+          <div class="enter-hint">
+            <span id="sharedBanner">⌨️ 输入完一整句话后，按下 <kbd>Enter</kbd> 回车键自动生成画作与旋律（默认本机分析，保护隐私）</span>
+          </div>
+        </div>
+
+        <!-- 第一行：放大的「画作留言」与「直接贴上留言墙」 -->
+        <div class="action-row primary-action-row">
+          <button id="leaveNoteBtn" class="hero-action-btn hero-note-btn" type="button" title="写下留言或直接分享当前画作">
+            📝 画作留言
+          </button>
+          <button id="quickShareWallBtn" class="hero-action-btn hero-share-btn" type="button" title="不写留言，直接把本次情绪记录与画作分享至留言墙">
+            📤 直接贴上留言墙
+          </button>
+        </div>
+
+        <!-- 画作留言下方：点击查看全部功能介绍 -->
+        <button id="featureGuideBtn" class="feature-guide-bar" type="button" title="点击查看本网页的全部功能与使用说明">
+          <span>💡 使用提示：点击查看这个网页的全部功能介绍</span>
+          <span class="guide-arrow">→</span>
+        </button>
+
+        <!-- 第二行：旋律、沉浸模式、换构图、原画、心情明信片、收藏 -->
+        <div class="action-row secondary-action-row">
+          <button id="playMelodyBtn" class="secondary-btn" type="button">▶ 播放旋律</button>
+          <button id="immersiveBtn" class="icon-btn" type="button" title="进入全屏视听沉浸模式">🌙 沉浸模式</button>
+          <button id="regenerateArtBtn" class="icon-btn" type="button" title="切换下一幅原创风景或立体主义构图">🎨 换一幅画</button>
+          <button id="downloadArtBtn" class="icon-btn" type="button" title="下载高清无字原画 PNG">⬇ 原画</button>
+          <button id="postcardBtn" class="icon-btn" type="button" title="将画作与文字合成为可分享的心情明信片">📮 明信片</button>
+          <button id="favoriteBtn" class="icon-btn" type="button" title="收藏这幅作品到我的个人空间">⭐ 收藏</button>
+        </div>
+      </section>
+
+      <!-- 右侧情绪识别组成、自主校正 & 音频波形卡 -->
+      <section class="card telemetry-card">
+        <div class="emotion-summary">
+          <div class="dominant-box">
+            <span class="label">主导情绪</span>
+            <div class="dominant-value" id="dominantEmotion">平静</div>
+            <div class="dominant-desc" id="dominantDesc">落日山谷 · 清风竹影</div>
+          </div>
+
+          <div class="bars-box" id="topBarsBox"></div>
+        </div>
+
+        <!-- 情绪自主选择校正 + 12 种情绪快速体验胶囊 -->
+        <div class="manual-emotion-row">
+          <span class="hint">识别不准？可自主调整心情：</span>
+          <select id="manualEmotionSelect" class="manual-emotion-select" title="手动校正当前情绪，保留你的文字">
+            <option value="calm">🌿 自主选：平静</option>
+            <option value="joy">☀️ 自主选：开心</option>
+            <option value="sad">🌧️ 自主选：忧伤</option>
+            <option value="tense">⏱️ 自主选：紧张</option>
+            <option value="confused">🌫️ 自主选：迷茫</option>
+            <option value="angry">🔥 自主选：愤怒</option>
+            <option value="fear">🌑 自主选：害怕</option>
+            <option value="surprised">✨ 自主选：惊讶</option>
+            <option value="grateful">🌹 自主选：感激</option>
+            <option value="jealous">🐍 自主选：嫉妒</option>
+            <option value="shame">🙈 自主选：羞耻</option>
+            <option value="disgust">🤢 自主选：厌恶</option>
+          </select>
+        </div>
+
+        <div class="preset-row telemetry-presets" aria-label="快速体验 12 种情绪">
+          <button class="preset-chip" data-text="晚风轻拂湖面，此刻心如止水，只觉得岁月静好、内心安宁。">🌿 平静</button>
+          <button class="preset-chip" data-text="清晨的阳光洒在窗台上，微风轻拂，今天一切都太美好了，忍不住想笑！">☀️ 开心</button>
+          <button class="preset-chip" data-text="窗外下着细雨，空荡荡的房间里只剩下回忆，心里说不出的失落与孤单……">🌧️ 忧伤</button>
+          <button class="preset-chip" data-text="倒计时只剩十秒，心跳剧烈加速，神经紧绷，截止时间就在眼前！">⏱️ 紧张</button>
+          <button class="preset-chip" data-text="站在人生的十字路口，四周满是迷雾，心里很迷茫，不知道该何去何从……">🌫️ 迷茫</button>
+          <button class="preset-chip" data-text="真是忍无可忍，凭什么这样不公平，气死我了，满腔怒火无处发泄！">🔥 愤怒</button>
+          <button class="preset-chip" data-text="漆黑的走廊里传来脚步声，背后一阵寒意，吓得我浑身发抖，好害怕！">🌑 害怕</button>
+          <button class="preset-chip" data-text="天哪，完全没想到竟然真的发生了这样的奇迹，太令人震惊和不可思议了！">✨ 惊讶</button>
+          <button class="preset-chip" data-text="真的非常感激你在最困难的时候雪中送炭，谢谢你的陪伴与帮助，有你真好！">🌹 感激</button>
+          <button class="preset-chip" data-text="凭什么好运全被他抢走了，看着别人风光，心里酸溜溜的，满是不甘与嫉妒。">🐍 嫉妒</button>
+          <button class="preset-chip" data-text="刚才在大家面前出丑真是太丢人了，尴尬得无地自容，满脸通红又羞愧。">🙈 羞耻</button>
+          <button class="preset-chip" data-text="这种虚伪又龌龊的嘴脸真让人反感，看着就倒胃口，满心都是厌恶。">🤢 厌恶</button>
+        </div>
+
+        <div class="meta-footer">
+          <div class="keywords-wrap" id="keywordsWrap">
+            <span class="meta-tag">关键词：等待输入</span>
+          </div>
+          <div class="music-meta">
+            <span id="musicInfo">曲目：平静 · 第 1 首</span>
+            <select id="trackSelect" class="timbre-select" title="切换当前情绪的 4 首真实曲目">
+              <option value="0">🎵 第 1 首</option>
+              <option value="1">🎵 第 2 首</option>
+              <option value="2">🎵 第 3 首</option>
+              <option value="3">🎵 第 4 首</option>
+            </select>
+            <button id="nextTrackBtn" class="icon-btn" style="padding:3px 8px; font-size:11px;" type="button" title="切换当前情绪的下一首音乐">⏭ 换一首</button>
+            <label class="volume-wrap" title="调节音乐音量">
+              🔊
+              <input id="volumeSlider" type="range" min="0" max="100" value="85" />
+            </label>
+            <canvas id="spectrumCanvas" width="96" height="24"></canvas>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== 界面二：灵感画廊（16 件精选可试听作品） ==================== -->
+  <section id="viewGallery" class="page-view full-overlay-view hidden">
+    <div class="overlay-container">
+      <div class="section-top-bar">
+        <div>
+          <h2 class="section-title">🖼️ 灵感画廊 · 16 件可试听作品</h2>
+          <p class="section-desc">
+            精选 7 大原创梦境风景世界（落日山谷、海边灯塔、月夜湖泊、秋日红枫、森林白鹿、雨中街道、樱花列车）与立体主义、银盐黑白视听作品，支持直接试听旋律或一键载入画布。
+          </p>
+        </div>
+      </div>
+      <div id="galleryGrid" class="gallery-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 界面三：留言墙（开心分享墙 + 其他情绪墙） ==================== -->
+  <section id="viewWall" class="page-view full-overlay-view hidden">
+    <div class="overlay-container">
+      <div class="section-top-bar">
+        <div>
+          <h2 class="section-title">🧱 情绪画作留言墙</h2>
+          <p class="section-desc" id="wallSubtitle">
+            全网用户共享的公开留言墙，分为「开心分享墙」与「其他情绪墙」两大类，点击 ❤️ 送出温暖鼓励。
+          </p>
+        </div>
+        <div class="section-top-actions">
+          <div class="wall-tabs">
+            <button id="tabPublicWall" class="wall-tab active" type="button">🌍 公开留言墙</button>
+            <button id="tabPrivateWall" class="wall-tab" type="button">🔒 我的私密留言</button>
+          </div>
+          <button id="wallWriteBtn" class="primary-btn" type="button">📝 为当前画作留言</button>
+        </div>
+      </div>
+
+      <div class="wall-major-tabs" id="wallMajorTabs">
+        <button id="majorJoyBtn" class="major-tab major-joy active" type="button">
+          ☀️ 开心分享墙 <span class="major-count" id="majorJoyCount">0</span>
+        </button>
+        <button id="majorOtherBtn" class="major-tab major-other" type="button">
+          🎭 其他情绪墙 <span class="major-count" id="majorOtherCount">0</span>
+        </button>
+      </div>
+
+      <div class="wall-category-bar hidden" id="wallCategoryBar" aria-label="按情绪分类筛选留言"></div>
+      <div id="wallGrid" class="wall-grid wall-page-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 界面四：我的（4 大个人空间：心情小事 / 创作历史 / 收藏 / 留言） ==================== -->
+  <section id="viewMine" class="page-view full-overlay-view hidden">
+    <div class="overlay-container">
+      <div class="profile-hero-card">
+        <div class="profile-left">
+          <div class="profile-big-avatar" id="mineAvatar">游</div>
+          <div>
+            <h2 id="mineUsername">游客创作中</h2>
+            <p class="profile-sub" id="mineAccountSub">默认本机分析文字并保存记录，保护你的隐私；也可随时注册专属账号按昵称独立存档</p>
+          </div>
+        </div>
+        <div class="profile-actions">
+          <button id="mineSwitchAuthBtn" class="primary-btn" type="button">登录 / 切换账号</button>
+          <button id="mineApiConfigBtn" class="secondary-btn" type="button">⚙️ AI 引擎设置</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-label">心情小事（进行中/总计）</span>
+          <strong class="stat-value" id="statTodoCount">0 / 0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">累计创作历史</span>
+          <strong class="stat-value" id="statJudgeCount">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">我的收藏作品</span>
+          <strong class="stat-value" id="statFavCount">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">最常出现的心情</span>
+          <strong class="stat-value" id="statTopEmotion">暂无</strong>
+        </div>
+      </div>
+
+      <!-- 个人空间 4 大板块切换 -->
+      <div class="mine-four-tabs">
+        <button id="mineTabTodo" class="major-tab major-joy active" type="button">
+          ✅ 心情小事 <span class="major-count" id="mineTabTodoCount">0/0</span>
+        </button>
+        <button id="mineTabRecords" class="major-tab major-other" type="button">
+          📋 创作历史 <span class="major-count" id="mineTabRecordsCount">0</span>
+        </button>
+        <button id="mineTabFavs" class="major-tab major-joy" type="button">
+          ⭐ 我的收藏 <span class="major-count" id="mineTabFavsCount">0</span>
+        </button>
+        <button id="mineTabNotes" class="major-tab major-other" type="button">
+          💬 我的留言 <span class="major-count" id="mineTabNotesCount">0</span>
+        </button>
+      </div>
+
+      <!-- 板块 1：心情小事（待办 + 之前已完成事件） -->
+      <div id="mineTodoPanel" class="mine-sub-panel">
+        <div class="mine-history-header">
+          <div>
+            <h3>📌 进行中的心情小事</h3>
+            <p class="section-desc">从“如何变得开心”界面勾选的可行小事（每次最多选 2 件）都会存放在这里，做完后点击打卡吧！</p>
+          </div>
+        </div>
+        <div id="mineTodoPendingList" class="mine-todo-list"></div>
+
+        <div class="mine-history-header mine-done-header">
+          <div>
+            <h3>🎉 之前已完成的事件</h3>
+            <p class="section-desc">记录每一次让你重新变得开心的小行动，随时回看自己的治愈足迹。</p>
+          </div>
+          <button id="clearDoneTodosBtn" class="icon-btn" type="button">🧹 清空已完成</button>
+        </div>
+        <div id="mineTodoDoneList" class="mine-todo-list"></div>
+      </div>
+
+      <!-- 板块 2：创作历史 -->
+      <div id="mineRecordsPanel" class="mine-sub-panel hidden">
+        <div class="mine-history-header">
+          <div>
+            <h3>📋 每次情绪创作历史</h3>
+            <p class="section-desc">点击任意一条记录，可一键回到“情绪创作”精准还原当时的风景/画作与旋律。</p>
+          </div>
+          <button id="clearHistoryBtn" class="icon-btn" type="button">🗑️ 清空历史</button>
+        </div>
+        <div id="mineHistoryGrid" class="mine-history-grid"></div>
+      </div>
+
+      <!-- 板块 3：我的收藏 -->
+      <div id="mineFavsPanel" class="mine-sub-panel hidden">
+        <div class="mine-history-header">
+          <div>
+            <h3>⭐ 我收藏的画作与灵感</h3>
+            <p class="section-desc">点击任意收藏作品可一键载入画布重温，或导出为心情明信片。</p>
+          </div>
+        </div>
+        <div id="mineFavsGrid" class="mine-history-grid"></div>
+      </div>
+
+      <!-- 板块 4：我的留言（汇总我的公开与私密留言） -->
+      <div id="mineNotesPanel" class="mine-sub-panel hidden">
+        <div class="mine-history-header">
+          <div>
+            <h3>💬 我的画作留言记录</h3>
+            <p class="section-desc">汇总你发布的公开留言墙作品与仅自己保存的私密留言。</p>
+          </div>
+        </div>
+        <div id="mineNotesGrid" class="wall-grid wall-page-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 沉浸模式全屏覆盖层 ==================== -->
+  <div id="immersiveOverlay" class="immersive-overlay hidden">
+    <div class="immersive-box">
+      <div id="immersiveQuote" class="immersive-quote">“晚风轻拂湖面，此刻心如止水，只觉得岁月静好。”</div>
+      <div id="immersiveMeta" class="immersive-meta">平静 · 梦境插画 · 落日山谷 · D 宫清风五声</div>
+      <canvas id="immersiveWaveCanvas" width="520" height="54"></canvas>
+      <div class="immersive-controls">
+        <button id="immersivePlayBtn" class="primary-btn" type="button">▶ 播放音乐</button>
+        <button id="immersiveNextTrackBtn" class="secondary-btn" type="button">⏭ 换一首歌</button>
+        <button id="immersiveNextArtBtn" class="secondary-btn" type="button">🎨 换一幅画</button>
+        <button id="immersivePostcardBtn" class="secondary-btn" type="button">📮 导出明信片</button>
+        <button id="exitImmersiveBtn" class="ghost-btn" type="button">✕ 退出沉浸模式</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 温暖愉悦的“如何变得开心”专属界面（5 套治愈卡通背景 + 40 条建议库） -->
+  <div class="modal-backdrop warm-backdrop hidden" id="happyModal">
+    <svg id="happySceneSvg" class="happy-scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <div class="happy-card">
+      <div class="happy-glow"></div>
+      <div class="happy-header">
+        <div>
+          <span class="happy-pill" id="happyEmotionTag">☀️ 情绪疗愈小站</span>
+          <h2 id="happyTitle">给此刻需要一点阳光的你</h2>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button id="switchHappySceneBtn" class="happy-soft-btn" style="padding:6px 12px; font-size:12px;" type="button">🎨 换背景 (1/5)</button>
+          <button id="closeHappyBtn" class="happy-close-btn" title="关闭">✕</button>
+        </div>
+      </div>
+      <p class="happy-empathy" id="happyEmpathy"></p>
+      <div class="happy-select-bar">
+        <span class="happy-select-tip">💡 每次最多勾选 <strong>2 件</strong>可行小事加入心情小事待办（共 40 条不同建议）：</span>
+        <button id="refreshTipsBtn" class="happy-refresh-btn" type="button">🔄 换一批建议 (1/10)</button>
+      </div>
+      <div id="happyLimitNotice" class="happy-limit-notice hidden"></div>
+      <div class="happy-tips-list" id="happyTipsList"></div>
+      <div class="happy-footer">
+        <button id="addSelectedTodosBtn" class="happy-todo-btn" type="button">📌 加入心情小事 (0/2)</button>
+        <div class="happy-footer-right">
+          <button id="switchToJoyBtn" class="happy-primary-btn" type="button">🌻 切换开心画作与旋律</button>
+          <button id="happyAckBtn" class="happy-soft-btn" type="button">回到画布</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 开心分享专属弹窗 -->
+  <div class="modal-backdrop warm-backdrop hidden" id="joyShareModal">
+    <div class="happy-card joy-share-card">
+      <div class="happy-glow"></div>
+      <div class="happy-header">
+        <div>
+          <span class="happy-pill">☀️ 分享今日份的快乐</span>
+          <h2>把这份开心传递给更多人吧</h2>
+        </div>
+        <button id="closeJoyShareBtn" class="happy-close-btn" title="关闭">✕</button>
+      </div>
+      <div class="joy-preview-row">
+        <img id="joyThumbPreview" class="note-thumb" alt="当前开心画作缩略图" />
+        <div class="note-preview-meta">
+          <span class="joy-badge" id="joyShareBadge">☀️ 开心 · 落日山谷</span>
+          <p class="joy-origin-sentence" id="joyOriginSentence"></p>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="joyReasonInput" style="color:#5c3317; font-weight:600;">写下今天让你开心的事情（选填，不写也可直接分享）：</label>
+        <textarea id="joyReasonInput" rows="3" maxlength="300" class="joy-textarea" placeholder="例如：今天天气特别好，或者顺利完成了一件超有成就感的小事……"></textarea>
+      </div>
+      <div class="happy-footer">
+        <button id="joySavePrivateBtn" class="happy-soft-btn" type="button">🔒 仅自己珍藏</button>
+        <button id="joyPostPublicBtn" class="happy-primary-btn" type="button">📌 分享到「开心分享墙」</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 画作留言弹窗 -->
+  <div class="modal-backdrop hidden" id="noteModal">
+    <div class="modal-box note-modal-box">
+      <div class="modal-header">
+        <h2>📝 为这幅画作写下留言</h2>
+        <button id="closeNoteBtn" class="close-btn">✕</button>
+      </div>
+      <div class="note-preview-row">
+        <img id="noteThumbPreview" class="note-thumb" alt="当前画作缩略图" />
+        <div class="note-preview-meta">
+          <span class="note-emotion-badge" id="noteEmotionBadge">忧伤 · 落日山谷</span>
+          <p class="note-origin-sentence" id="noteOriginSentence"></p>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="noteReasonInput">写下你此刻拥有这个情绪的原因（选填，不写也可直接分享本次记录）：</label>
+        <textarea id="noteReasonInput" rows="3" maxlength="300" placeholder="留空也可以直接点击下方按钮，将本次情绪判断记录与画作贴上留言墙……"></textarea>
+      </div>
+      <div id="noteError" class="form-error hidden"></div>
+      <div class="modal-actions split-actions">
+        <button id="savePrivateNoteBtn" class="secondary-btn" type="button">🔒 仅自己保存</button>
+        <button id="postPublicWallBtn" class="primary-btn" type="button">📌 粘贴至公开留言墙</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 用户登录 / 注册弹窗（不再默认弹出，游客可直接创作，点击右上角随时登录） -->
+  <div class="modal-backdrop hidden" id="authModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="authModalTitle">登录 / 注册专属账号</h2>
+        <button id="closeAuthBtn" class="close-btn">✕</button>
+      </div>
+      <p class="modal-tip" id="authTip">
+        游客也可以直接免费创作与分享。登录专属账号后，你的创作历史、收藏、心情小事与私密留言将按用户名独立保存。
+      </p>
+      <div class="form-group">
+        <label for="authUsername">用户名 / 昵称</label>
+        <input id="authUsername" type="text" maxlength="20" placeholder="例如：小艺 / PicassoFan" />
+      </div>
+      <div class="form-group">
+        <label for="authPassword">登录密码（首次输入将自动创建该账号）</label>
+        <input id="authPassword" type="password" maxlength="32" placeholder="至少 4 位字符" />
+      </div>
+      <div id="authError" class="form-error hidden"></div>
+      <div class="modal-actions split-actions">
+        <button id="guestLoginBtn" class="secondary-btn" type="button">继续游客体验</button>
+        <div class="right-btns">
+          <button id="logoutBtn" class="icon-btn hidden" type="button">退出当前账号</button>
+          <button id="submitAuthBtn" class="primary-btn" type="button">登录 / 注册</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 网页全部功能介绍大弹窗 -->
+  <div class="modal-backdrop hidden" id="guideModal">
+    <div class="modal-box guide-modal-box">
+      <div class="modal-header">
+        <h2>💡 情绪画布与旋律 · 全部功能介绍</h2>
+        <button id="closeGuideBtn" class="close-btn">✕</button>
+      </div>
+      <p class="modal-tip">
+        默认在本机分析文字并保存个人记录，保护隐私，游客打开即可直接创作。以下是本网页的全部核心创意与功能：
+      </p>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <div class="guide-item-title">🌄 1. 三大艺术风格 · 每种风格均内置 20 幅画作</div>
+          <p>支持自由切换 <strong>梦境插画</strong>（20 幅原创风景：落日山谷、海边灯塔、月夜湖泊、秋日红枫、森林白鹿、雨中街道、樱花列车、雪夜木屋、星河沙丘、云海浮岛、烟雨竹林、极光峡湾、风车花海、江南水乡、云端鲸落、薰衣草坡、晨曦热气球、夏夜荷塘、海崖孤门、暖灯书窗）、<strong>立体主义</strong>（20 套毕加索模板）与 <strong>银盐黑白</strong>（20 幅暗房胶片风），随心情自动联动光影。</p>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-title">🎯 2. 12 种情绪识别 & 自主心情校正</div>
+          <p>支持开心、<strong>平静</strong>、忧伤、紧张、迷茫、愤怒、害怕、惊讶、感激、嫉妒、羞耻、厌恶共 12 种情绪。输入一句话按 Enter 回车自动生成；识别不准时，可在右侧下拉框自主校正心情，保留原文字。</p>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-title">🎵 3. 48 首真实情绪音乐库、动态声波 & 沉浸模式</div>
+          <p>内置 12 种情绪 × 各 4 首真实精选音乐（共 48 首），自动匹配当前情绪播放，支持一键「⏭ 换一首」切换同情绪曲目、实时动态声波波形与音量控制；点击「🌙 沉浸模式」可进入全屏无干扰视听空间。</p>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-title">🖼️ 4. 灵感画廊（16 件可试听作品）& 心情明信片</div>
+          <p>在「灵感画廊」自由试听 16 件精选视听作品并一键载入画布；创作完成后支持下载高清 <strong>原画 PNG</strong>、生成可分享的 <strong>文字心情明信片</strong>，或一键 <strong>⭐ 收藏</strong>。</p>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-title">☀️ 5. 治愈指南、云端留言墙 & 个人空间、双主题</div>
+          <p>不开心时可进入 5 套卡通背景疗愈指南（每种情绪 40 条可行建议，每次最多选 2 件存入「心情小事」待办，完成后弹出暖心鼓励），回到画布配色缓慢渐变至开心；全网共享留言墙分为「开心分享墙」与「其他情绪墙」；个人空间涵盖 <strong>心情小事 / 创作历史 / 我的收藏 / 我的留言</strong>，顶部支持 <strong>浅色 / 深色</strong> 双主题一键切换。</p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="guideGotItBtn" class="primary-btn" type="button">我知道啦，开始创作 ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 可选大模型 API 设置弹窗 -->
+  <div class="modal-backdrop hidden" id="apiModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>AI 情绪判断引擎设置</h2>
+        <button id="closeModalBtn" class="close-btn">✕</button>
+      </div>
+      <p class="modal-tip">
+        默认在本机运行 <strong>12 维语义情绪引擎</strong>（零延迟、保护隐私）。你也可以选填外部大模型 API：
+      </p>
+      <div class="form-group">
+        <label for="apiMode">分析模式</label>
+        <select id="apiMode">
+          <option value="local">本机 12 维语义引擎（默认推荐，隐私保护）</option>
+          <option value="llm">外部大模型 API（OpenAI 兼容格式）</option>
+        </select>
+      </div>
+      <div id="llmFields" class="llm-fields hidden">
+        <div class="form-group">
+          <label for="apiEndpoint">API Endpoint</label>
+          <input id="apiEndpoint" type="text" placeholder="https://api.openai.com/v1/chat/completions" />
+        </div>
+        <div class="form-group">
+          <label for="apiModel">模型名称 (Model)</label>
+          <input id="apiModel" type="text" placeholder="gpt-4o-mini / deepseek-chat" />
+        </div>
+        <div class="form-group">
+          <label for="apiKey">API Key（仅保存在当前浏览器本地）</label>
+          <input id="apiKey" type="password" placeholder="sk-..." />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="saveApiBtn" class="primary-btn" type="button">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="emotion.js"></script>
+  <script src="tips-pool.js"></script>
+  <script src="happy-guide.js"></script>
+  <script src="dreamscape.js"></script>
+  <script src="canvas-art.js"></script>
+  <script src="gallery.js"></script>
+  <script src="melody.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
